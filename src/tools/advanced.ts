@@ -84,6 +84,7 @@ export function registerAdvancedTools(server: McpServer): void {
         const dir = args.formats?.length ? needDir(args) : undefined;
         const [file] = args.open_path ? collectInputs([args.open_path], undefined, SPEC.opens) : [];
         return await withSession(async (s: MaterialCraftSession) => {
+          s.overwrite = args.overwrite;
           if (file) await SPEC.open(s, file);
           else await SPEC.start(s);
           const values: unknown[] = [];

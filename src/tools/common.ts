@@ -32,6 +32,7 @@ export function collectInputs(paths: string[], dir?: string, exts?: string[]): s
   for (const p of paths) {
     if (!path.isAbsolute(p)) throw new Error(`Paths must be absolute: ${p}`);
     if (!existsSync(p) || !statSync(p).isFile()) throw new Error(`File not found: ${p}`);
+    if (exts && !exts.includes(path.extname(p).slice(1).toLowerCase())) throw new Error(`Unsupported file type: ${p} (expected ${exts.map((e) => '.' + e).join(', ')})`);
     out.push(p);
   }
   if (dir) {

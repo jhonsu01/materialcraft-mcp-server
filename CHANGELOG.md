@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.0.2] - 2026-12-05
+### Fixed
+- `run_materialcraft_commands`: a save or export command aimed at a file that already exists is refused unless `overwrite: true` (files written earlier in the same job can still be saved again). Folders are refused as command inputs.
+- An existing output folder of maps or textures is kept, like an existing file: the new maps go to a new folder (`_2`, `_3`...) unless `overwrite: true`. Before, new maps were written into it.
+- The render tool is marked as a tool that can write files (it saves PNG files when `save` is true).
+- Input files given one by one are checked against the supported types too, not only the files found in a folder.
+### Verified
+- MaterialCraft 0.4.1 on Windows 11 and Debian 12 (Docker): 25/25 end-to-end checks each; 11 unit tests.
+
 ## [1.0.1] - 2026-12-05
 ### Fixed
 - `create_material`: the saved package held an empty extra graph first (the one a new package starts with), so `cook_material`,

@@ -1,6 +1,6 @@
 {
   "name": "materialcraft-mcp-server",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "MCP server for MaterialCraft: materials from a photo or from values, cooking of Substance Designer .sbs and .mcraft packages into texture maps, portable .mcmat materials and 3D renders, with MaterialCraft's own engine, from Claude (Windows, macOS, Linux).",
   "type": "module",
   "main": "dist/index.js",

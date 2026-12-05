@@ -1,3 +1,4 @@
+import { existsSync } from 'fs';
 import * as path from 'path';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
@@ -32,10 +33,14 @@ interface MapOpts {
  */
 export async function saveAll(s: MaterialCraftSession, base: SaveBase, formats: string[], o: MapOpts & { graph?: number } = {}): Promise<unknown[]> {
   const out: unknown[] = [];
+  s.overwrite = !!base.overwrite;
   const b = { ...base, exts: ['mcmat', 'mcraft', 'sbs'] };
   for (const [i, f] of formats.entries()) {
     if (f === 'maps') {
-      const dir = targetFor(-1, 'dir', { ...b, output_path: undefined }, '_maps').replace(/\.dir$/, '');
+      const first = targetFor(-1, 'dir', { ...b, output_path: undefined }, '_maps').replace(/\.dir$/, '');
+      // like files, an existing folder is kept: the new maps go to <name>_2, _3... unless overwrite
+      let dir = first;
+      for (let n = 2; !base.overwrite && existsSync(dir); n++) dir = `${first}_${n}`;
       const r = await s.json('outputs_export', { dir, ...(o.graph !== undefined ? { graph: o.graph } : {}), ...(o.map_format ? { format: o.map_format } : {}), ...(o.map_size ? { size: o.map_size } : {}), ...(o.bit_depth ? { depth: o.bit_depth } : {}) });
       const files: string[] = (r?.files ?? []).map((p: string) => (path.isAbsolute(p) ? p : path.join(dir, path.basename(p))));
       out.push({ path: dir, format: f, files });
@@ -253,7 +258,7 @@ export function registerMaterialTools(server: McpServer): void {
         save: z.boolean().default(false),
         ...outputSchema,
       },
-      annotations: READ,
+      annotations: WRITE,
     },
     async (args) => {
       try {

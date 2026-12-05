@@ -82,6 +82,10 @@ export class MaterialCraftSession {
   private queue: Promise<unknown> = Promise.resolve();
 
   private staged = new Map<string, string>();
+  /** Whether a save or export command may replace a file that already exists (set from the tool's `overwrite`). */
+  overwrite = false;
+  /** Files this session wrote: later saves in the same job may replace them. */
+  private created = new Set<string>();
   private written = new Map<string, string>();
   private stageCount = 0;
 
@@ -211,13 +215,15 @@ export class MaterialCraftSession {
     for (const [k, v] of Object.entries(params)) {
       if (typeof v !== 'string' || !PATH_KEY.test(k) || !isAbsoluteAny(v) || this.inside(v)) continue;
       const real = path.resolve(v);
+      if (writes && existsSync(real) && !this.overwrite && !this.created.has(real)) throw new Error(`${v} already exists. Pass overwrite: true to replace it.`);
       if (writes || !existsSync(real)) {
         const dir = path.join(this.workDir, 'out', String(++this.stageCount));
         mkdirSync(dir, { recursive: true });
         const tmp = path.join(dir, path.basename(real));
         moves.push([tmp, real]);
         out[k] = this.enginePath(tmp);
-      } else out[k] = this.input(real);
+      } else if (statSync(real).isDirectory()) throw new Error(`${v} is a folder; engine commands take files.`);
+      else out[k] = this.input(real);
     }
     return { params: out, moves };
   }
@@ -237,6 +243,7 @@ export class MaterialCraftSession {
           rmSync(from, { recursive: true, force: true });
         } else moveFile(from, to);
       }
+      this.created.add(dst);
       this.written.set(tmp.replace(/\\/g, '/'), dst);
       this.written.set(this.enginePath(tmp), dst);
       // a later read of this path must see the new file, not an older copy

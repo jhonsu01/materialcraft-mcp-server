@@ -158,7 +158,7 @@ claude mcp add materialcraft -- node "$PWD/dist/bundle.cjs"
 ```bash
 npm run build       # TypeScript + бандл в одном файле (dist/bundle.cjs)
 npm test            # модульные тесты (логика путей Windows, macOS и Linux)
-npm run test:e2e    # 20 сквозных проверок через настоящий MCP stdio (синтетическая фотография кирпича)
+npm run test:e2e    # 25 сквозных проверок через настоящий MCP stdio (синтетическая фотография кирпича)
 npm run pack:mcpb   # materialcraft-mcp-server.mcpb
 npm run pack:codex  # zip плагина для Codex / DeepSeek Harness
 ```
