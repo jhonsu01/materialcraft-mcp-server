@@ -128,6 +128,8 @@ export function registerMaterialTools(server: McpServer): void {
           // a package of its own (the engine starts with a sample package open)
           await s.cmd('file.newPackage', { name: args.name });
           const g = await s.json('graph_new', { template: 'pbr', name: args.name, size: args.size });
+          // a new package comes with an empty graph of its own: drop it, so the material is the package's only (first) graph
+          await s.cmd('graph.delete', { graph: 0 });
           await s.json('node_param', { id: PBR.metallic[1], param: 'color', value: hex(args.metallic) });
           if (!image) {
             await s.json('node_param', { id: PBR.basecolor[1], param: 'color', value: args.color });
@@ -150,7 +152,7 @@ export function registerMaterialTools(server: McpServer): void {
             const ao = (await s.json('node_add', { def: 'levels', connectFrom: { node: height }, at: [0, 700], params: { out_low: 0.55, out_high: 1 } }))?.id;
             await s.json('node_connect', { from: ao, to: PBR.ambientocclusion[0] });
           }
-          const outputs = await saveAll(s, { stemSource: path.join(dir, args.name), name: args.name, suffix: '', output_dir: dir, output_path: args.output_path, overwrite: args.overwrite }, args.formats, { ...args, graph: g?.graph });
+          const outputs = await saveAll(s, { stemSource: path.join(dir, args.name), name: args.name, suffix: '', output_dir: dir, output_path: args.output_path, overwrite: args.overwrite }, args.formats, { ...args, graph: 0 });
           const img = args.preview ? await render(s, { scene: args.scene }).catch(() => undefined) : undefined;
           return withPreview({ success: true, graph: g?.name, from_image: image ?? null, outputs }, [img]);
         });
@@ -327,7 +329,7 @@ export const SPEC: AppSpec = {
     'Advanced: run any MaterialCraft commands in order (graph.*, node.*, edit.*...) plus the engine tools graph_new / node_add / ' +
     'node_connect / node_param / library_list / session_inspect / bitmap_import (step id = the tool name), on a new or an opened ' +
     'package, then save maps, .mcmat or the package. Parameters can use "$steps[N].field" for a value returned by step N (0-based), ' +
-    'e.g. "$steps[0].id". A new session starts with a sample package; add a graph with graph_new first.',
+    'e.g. "$steps[0].id". Without open_path the steps start on a new package whose empty PBR graph (index 0: uniform nodes 1, 3, 5, 7, 9, 11 feed the outputs basecolor, normal, roughness, metallic, height, ambientocclusion) is open.',
   formats: [...FORMATS],
   opens: OPENS,
   engineTools: new Set(['graph_new', 'node_add', 'node_connect', 'node_param', 'library_list', 'session_inspect', 'bitmap_import', 'command_batch']),

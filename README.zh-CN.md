@@ -158,7 +158,7 @@ claude mcp add materialcraft -- node "$PWD/dist/bundle.cjs"
 ```bash
 npm run build       # TypeScript + 单文件 bundle（dist/bundle.cjs）
 npm test            # 单元测试（Windows、macOS 和 Linux 路径逻辑）
-npm run test:e2e    # 18 项端到端检查，通过真实 MCP stdio 运行（合成的砖墙照片）
+npm run test:e2e    # 20 项端到端检查，通过真实 MCP stdio 运行（合成的砖墙照片）
 npm run pack:mcpb   # materialcraft-mcp-server.mcpb
 npm run pack:codex  # Codex / DeepSeek Harness 插件 zip
 ```

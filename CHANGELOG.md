@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.0.1] - 2026-12-05
+### Fixed
+- `create_material`: the saved package held an empty extra graph first (the one a new package starts with), so `cook_material`,
+  `render_material` and `get_material_info` on the saved .sbs / .mcraft worked on that empty graph (flat maps, a white render).
+  The package now holds only the material's graph.
+- `run_materialcraft_commands`: the description says which graph a new package starts with.
+### Verified
+- MaterialCraft 0.4.1 on Windows 11 and Debian 12 (Docker): 20/20 end-to-end checks each (new: one graph in the saved
+  package, the cooked base colour is the picture; both fail on 1.0.0).
+
 ## [1.0.0] - 2026-12-05
 ### Added
 - First release: 9 tools over MaterialCraft's headless engine (`materialcraft-cli mcp`) for Windows, macOS and Linux: `create_material`, `cook_material`, `export_material`, `render_material`, `get_material_info`, `list_materialcraft_catalog`, `run_materialcraft_commands`, `open_in_materialcraft`, `get_materialcraft_status`.

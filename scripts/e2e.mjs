@@ -102,6 +102,10 @@ check(!gold.isError && gouts.maps?.files?.length === 6 && gouts.maps.files.every
 // info and cooking the saved .sbs
 const info = await call('get_material_info', { input_path: sbs });
 check(info.body.success && (info.body.outputs ?? []).length === 6, `info: ${info.body.outputs?.map((o) => o.identifier).join(', ')}`);
+check((info.body.graphs ?? []).length === 1, `the saved package holds only the material's graph (${(info.body.graphs ?? []).map((g) => g.name).join(', ')})`);
+const cookedPng = await call('cook_material', { input_path: sbs, formats: ['maps'], map_format: 'png', map_size: 256, preview: false, output_dir: join(out, 'cocinado png') });
+const base = (cookedPng.body.outputs?.[0]?.files ?? []).find((f) => /basecolor\.png$/.test(f));
+check(exists(base) && statSync(base).size > 20000, `the cooked base colour is the brick picture, not a flat colour (${base ? statSync(base).size : 0} bytes)`);
 const before = readFileSync(sbs);
 const cooked = await call('cook_material', { input_path: sbs, formats: ['maps', 'mcraft'], map_format: 'tga', map_size: 256, output_dir: join(out, 'cocinado') });
 const couts = Object.fromEntries((cooked.body.outputs ?? []).map((o) => [o.format, o]));
