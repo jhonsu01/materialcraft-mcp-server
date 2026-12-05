@@ -1,0 +1,111 @@
+{
+  "manifest_version": "0.3",
+  "name": "materialcraft-mcp-server",
+  "version": "1.0.0",
+  "display_name": "MaterialCraft Bridge",
+  "description": "Make PBR materials with the MaterialCraft app installed on Windows, macOS or Linux: materials from a photo or from values, cooking of Substance Designer .sbs and .mcraft packages into texture maps, portable .mcmat materials and 3D renders. Not affiliated with MaterialCraft or Storytold.",
+  "long_description": "Make materials with the MaterialCraft you already have installed on Windows, macOS or Linux (tested with 0.4.1 on Windows 11), the open-source, Substance Designer-class node-based material designer.\n\n- **Create** PBR materials from a photo or texture (base colour, height from its brightness, a normal map, roughness and ambient occlusion from its tones) or from plain values (colour, roughness, metallic).\n- **Cook** Substance Designer .sbs and MaterialCraft .mcraft packages into texture maps (png, jpg, tga, exr, 8 to 32 bits) with their exposed inputs set, for one package or many.\n- **Convert** between .sbs and .mcraft and export portable .mcmat materials for TextureCraft.\n- **Render** materials on a ball, rounded cube, sphere, plane or torus, and read the graphs, outputs and inputs of a package.\n- **Advanced**: run any of MaterialCraft's engine commands and node tools, and open packages in the MaterialCraft app.\n\nThe connector drives MaterialCraft's own headless engine (materialcraft-cli), confined to a private temporary folder for each job. Everything runs locally with no network access; originals are only read and files are never overwritten unless you ask. MaterialCraft is an open-source project by Storytold; this connector is not affiliated with or endorsed by them.",
+  "author": {
+    "name": "Jhon Supelano",
+    "url": "https://github.com/jhonsu01"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jhonsu01/materialcraft-mcp-server"
+  },
+  "homepage": "https://github.com/jhonsu01/materialcraft-mcp-server",
+  "support": "https://github.com/jhonsu01/materialcraft-mcp-server/issues",
+  "icon": "icon.png",
+  "server": {
+    "type": "node",
+    "entry_point": "dist/bundle.cjs",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/dist/bundle.cjs"
+      ],
+      "env": {
+        "MATERIALCRAFT_DIR": "${user_config.materialcraft_dir}",
+        "MATERIALCRAFT_CLI": "${user_config.materialcraft_cli}"
+      }
+    }
+  },
+  "user_config": {
+    "materialcraft_dir": {
+      "type": "directory",
+      "title": "MaterialCraft folder",
+      "description": "Install folder of MaterialCraft (or MaterialCraft.app on macOS). Leave empty to auto-detect: C:\\Program Files\\MaterialCraft, C:\\Program Files\\ArtCraft\\MaterialCraft, /Applications/MaterialCraft.app, /usr/bin, /opt/materialcraft or PATH.",
+      "required": false
+    },
+    "materialcraft_cli": {
+      "type": "file",
+      "title": "materialcraft-cli executable (optional)",
+      "description": "Only if materialcraft-cli is somewhere else, e.g. where you unzipped it.",
+      "required": false
+    }
+  },
+  "compatibility": {
+    "platforms": [
+      "win32",
+      "darwin",
+      "linux"
+    ],
+    "runtimes": {
+      "node": ">=20.0.0"
+    }
+  },
+  "tools": [
+    {
+      "name": "create_material",
+      "description": "A PBR material from a photo or from values: maps, .mcmat, package"
+    },
+    {
+      "name": "cook_material",
+      "description": "Cook an .sbs or .mcraft package into maps with its inputs set"
+    },
+    {
+      "name": "export_material",
+      "description": "Cook many packages into maps, .mcmat or converted packages"
+    },
+    {
+      "name": "render_material",
+      "description": "Pictures of a material on 3D objects"
+    },
+    {
+      "name": "get_material_info",
+      "description": "Graphs, outputs, exposed inputs and import warnings"
+    },
+    {
+      "name": "list_materialcraft_catalog",
+      "description": "Engine commands, nodes, 3D scenes and formats"
+    },
+    {
+      "name": "run_materialcraft_commands",
+      "description": "Run any MaterialCraft engine command or node tool"
+    },
+    {
+      "name": "open_in_materialcraft",
+      "description": "Open packages in the MaterialCraft app"
+    },
+    {
+      "name": "get_materialcraft_status",
+      "description": "Check the MaterialCraft installation, version and nodes"
+    }
+  ],
+  "keywords": [
+    "materialcraft",
+    "materials",
+    "pbr",
+    "substance",
+    "sbs",
+    "textures",
+    "normal-map",
+    "procedural",
+    "3d",
+    "windows",
+    "macos",
+    "linux"
+  ],
+  "license": "Apache-2.0",
+  "documentation": "https://github.com/jhonsu01/materialcraft-mcp-server#readme"
+}
